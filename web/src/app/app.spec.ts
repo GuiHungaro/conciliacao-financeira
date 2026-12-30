@@ -113,7 +113,7 @@ describe('App', () => {
   });
 
   it('convida a importar quando ainda não há conciliação', async () => {
-    http.expectOne('/api/conciliacoes/ultima').flush({}, { status: 404, statusText: 'Not Found' });
+    http.expectOne('/api/conciliacoes/ultima').flush(null, { status: 204, statusText: 'No Content' });
     await tela.whenStable();
 
     expect(pagina.textContent).toContain('Nenhuma conciliação ainda');

@@ -120,6 +120,10 @@ public sealed class ConciliacaoApiTests : IDisposable
     }
 
     [Fact]
+    public async Task Sem_nenhuma_conciliacao_a_ultima_responde_204() =>
+        Assert.Equal(HttpStatusCode.NoContent, (await _http.GetAsync("/api/conciliacoes/ultima")).StatusCode);
+
+    [Fact]
     public async Task Conciliacao_inexistente_responde_404() =>
         await ConferirErroAsync(await _http.GetAsync($"/api/conciliacoes/{Guid.NewGuid()}"), HttpStatusCode.NotFound, "não encontrada");
 

@@ -87,7 +87,7 @@ export class App {
     return (evento.target as HTMLInputElement | HTMLTextAreaElement).value;
   }
 
-  private carregar(pedido: Observable<Conciliacao>): void {
+  private carregar(pedido: Observable<Conciliacao | null>): void {
     this.ocupado.set(true);
     this.erro.set('');
     pedido.subscribe({
@@ -97,10 +97,7 @@ export class App {
         this.ocupado.set(false);
       },
       error: (falha: HttpErrorResponse) => {
-        const nadaAinda = falha.status === 404 && !this.conciliacao();
-        if (!nadaAinda) {
-          this.erro.set(falha.error?.detail ?? 'Não foi possível falar com o servidor. Tente de novo.');
-        }
+        this.erro.set(falha.error?.detail ?? 'Não foi possível falar com o servidor. Tente de novo.');
         this.ocupado.set(false);
       },
     });

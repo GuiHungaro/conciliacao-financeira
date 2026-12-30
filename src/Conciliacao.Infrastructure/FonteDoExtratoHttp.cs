@@ -10,7 +10,7 @@ namespace Conciliacao.Infrastructure;
 
 public sealed class OpcoesDoBanco
 {
-    public Uri Endereco { get; set; } = new("http://localhost:5080/banco-simulado/");
+    public Uri? Endereco { get; set; }
     public TimeSpan TempoLimite { get; set; } = TimeSpan.FromSeconds(3);
     public int Tentativas { get; set; } = 3;
     public TimeSpan EsperaInicial { get; set; } = TimeSpan.FromMilliseconds(300);

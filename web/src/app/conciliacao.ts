@@ -45,8 +45,9 @@ export interface Conciliacao {
 export class ConciliacaoApi {
   private readonly http = inject(HttpClient);
 
-  ultima(): Observable<Conciliacao> {
-    return this.http.get<Conciliacao>('/api/conciliacoes/ultima');
+  /** Vem nula (204) quando ainda não há conciliação. */
+  ultima(): Observable<Conciliacao | null> {
+    return this.http.get<Conciliacao | null>('/api/conciliacoes/ultima');
   }
 
   importarEConciliar(de: string, ate: string): Observable<Conciliacao> {

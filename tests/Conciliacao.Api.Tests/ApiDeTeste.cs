@@ -39,6 +39,7 @@ public sealed class ApiDeTeste : WebApplicationFactory<Program>
 
             servicos.Configure<OpcoesDoBanco>(o =>
             {
+                o.Endereco = new("http://banco.teste/");
                 o.Tentativas = 3;
                 o.TempoLimite = TimeSpan.FromMilliseconds(200);
                 o.EsperaInicial = TimeSpan.Zero;

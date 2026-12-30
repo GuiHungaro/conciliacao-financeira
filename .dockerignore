@@ -1,0 +1,7 @@
+.git
+**/bin
+**/obj
+web
+tests
+docs
+.env*

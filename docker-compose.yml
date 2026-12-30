@@ -1,18 +1,52 @@
+name: conciliacao-financeira
+
 services:
   postgres:
     image: postgres:17-alpine
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: demo
-      POSTGRES_PASSWORD: demo
+      POSTGRES_USER: ${POSTGRES_USER:-conciliacao}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina a senha do PostgreSQL no .env}
       POSTGRES_DB: conciliacao
     ports:
-      - "127.0.0.1:55432:5432"
+      - "127.0.0.1:${PORTA_POSTGRES:-55432}:5432"
     volumes:
       - dados:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U demo -d conciliacao"]
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 5s
       retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: src/Conciliacao.Api/Dockerfile
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${AMBIENTE:-Production}
+      ConnectionStrings__Conciliacao: Host=postgres;Database=conciliacao;Username=${POSTGRES_USER:-conciliacao};Password=${POSTGRES_PASSWORD};GSS Encryption Mode=Disable
+      BancoDeDados__MigrarAoIniciar: "true"
+      Banco__Endereco: ${BANCO_ENDERECO:?defina o endereço da API do banco no .env}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health"]
+      interval: 5s
+      retries: 12
+
+  web:
+    build: web
+    restart: unless-stopped
+    ports:
+      - "${PORTA_WEB:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 5s
+      retries: 10
+    depends_on:
+      api:
+        condition: service_healthy
 
 volumes:
   dados:

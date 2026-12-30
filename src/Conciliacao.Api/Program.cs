@@ -5,6 +5,7 @@ using Conciliacao.Application;
 using Conciliacao.Domain;
 using Conciliacao.Domain.Regras;
 using Conciliacao.Infrastructure;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,10 +28,16 @@ app.MapOpenApi();
 app.MapHealthChecks("/health");
 app.MapConciliacao();
 
+if (app.Configuration.GetValue<bool>("BancoDeDados:MigrarAoIniciar"))
+{
+    await using var escopo = app.Services.CreateAsyncScope();
+    await escopo.ServiceProvider.GetRequiredService<ConciliacaoDbContext>().Database.MigrateAsync();
+}
+
 if (app.Environment.IsDevelopment())
 {
     app.MapBancoSimulado();
-    await app.PrepararAsync();
+    await app.CarregarLancamentosAsync();
 }
 
 app.Run();

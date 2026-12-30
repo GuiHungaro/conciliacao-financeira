@@ -12,6 +12,7 @@ public sealed class BancoDeDadosForaDoArTests
         // A porta 1 recusa a conexão na hora: é o PostgreSQL desligado, com o Npgsql de verdade.
         await using var api = new WebApplicationFactory<Program>().WithWebHostBuilder(b => b
             .UseEnvironment("Testing")
+            .UseSetting("Banco:Endereco", "http://banco.teste/")
             .UseSetting("ConnectionStrings:Conciliacao", "Host=127.0.0.1;Port=1;Database=x;Username=segredo;Password=x;Timeout=2"));
         var http = api.CreateClient();
 

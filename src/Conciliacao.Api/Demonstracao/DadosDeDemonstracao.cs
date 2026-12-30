@@ -1,7 +1,5 @@
 using System.Text.Json;
 using Conciliacao.Application;
-using Conciliacao.Infrastructure;
-using Microsoft.EntityFrameworkCore;
 
 namespace Conciliacao.Api.Demonstracao;
 
@@ -14,10 +12,9 @@ public static class DadosDeDemonstracao
         app.MapGet("/banco-simulado/extrato", (DateOnly de, DateOnly ate) =>
             Ler<LinhaSimulada>(app, "extrato.json").Where(l => l.Data >= de && l.Data <= ate)).ExcludeFromDescription();
 
-    public static async Task PrepararAsync(this WebApplication app)
+    public static async Task CarregarLancamentosAsync(this WebApplication app)
     {
         await using var escopo = app.Services.CreateAsyncScope();
-        await escopo.ServiceProvider.GetRequiredService<ConciliacaoDbContext>().Database.MigrateAsync();
         var lancamentos = Ler<LancamentoRecebido>(app, "lancamentos.json").Select(l => l.ParaDominio()).ToList();
         await escopo.ServiceProvider.GetRequiredService<Importar>().LancamentosAsync(lancamentos, CancellationToken.None);
     }

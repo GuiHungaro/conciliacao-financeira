@@ -12,15 +12,25 @@ C# com .NET 10, Angular 21 e PostgreSQL 17. Todos os dados são inventados.
 
 ## Como rodar
 
-Precisa do SDK do .NET 10, do Node 24 e do Docker. Cada comando a partir da raiz, os dois últimos em terminais separados:
+Tudo em containers, com dados inventados e a API do banco simulada:
 
 ```bash
-docker compose up -d --wait
+docker compose --env-file .env.demo up --build --wait
+```
+
+A tela abre em http://localhost:8080.
+
+Para desenvolver, com o SDK do .NET 10 e o Node 24, cada comando a partir da raiz e os dois últimos em terminais separados:
+
+```bash
+docker compose --env-file .env.demo up -d --wait postgres
 dotnet run --project src/Conciliacao.Api
 cd web && npm ci && npm start
 ```
 
-A tela abre em http://localhost:4200, a API em http://localhost:5080 e o contrato em http://localhost:5080/openapi/v1.json. Em desenvolvimento, a API cria as tabelas, carrega 25 lançamentos e simula a API do banco, chamada por HTTP como seria a real.
+A tela abre em http://localhost:4200, a API em http://localhost:5080 e o contrato em http://localhost:5080/openapi/v1.json.
+
+Em produção, copie `.env.example` para `.env`, preencha a senha do PostgreSQL e o endereço da API do banco, e rode `docker compose up --build -d --wait`. Sem um dos dois, nada sobe. Os dados de demonstração e o banco simulado só existem no ambiente `Development`. As tabelas são criadas e atualizadas quando a API inicia; com mais de uma cópia da API, rode a migração à parte e desligue `BancoDeDados__MigrarAoIniciar`. Ainda não há login: não exponha a tela fora de uma rede protegida.
 
 Os testes não precisam do PostgreSQL:
 
@@ -73,5 +83,6 @@ O motor aplica as regras em ordem, da mais certa para a mais tolerante, e cada m
 | Teste é código de produção (*Clean Code*) | Nomes dizem a situação e o resultado; os testes entram no mesmo repositório | Teste que ninguém entende acaba abandonado |
 | Repetir só a falha passageira, com limite (*Designing Data-Intensive Applications*) | `FonteDoExtratoHttp`: 3 segundos por tentativa, 3 tentativas, espera crescente; recusa do banco não se repete | Insistir em erro definitivo só atrasa a resposta |
 | Repetir a operação não repete o efeito (*Designing Data-Intensive Applications*) | Índice único em `IdExterno` e `AdicionarNovosAsync` | Quem não sabe se a importação terminou pode mandar de novo |
+| Escrita que se cruza com outra é detectada, não ignorada (*Designing Data-Intensive Applications*) | `Numero` único e `Versao` em `ResultadoDaConciliacao`; `EscritaConcorrente` relê e repete | Conciliar enquanto alguém resolve não apaga a justificativa |
 
-Quando o banco falha de vez, a API responde 503 em ProblemDetails, dizendo que nada foi importado, e a última conciliação continua na tela.
+Entrada inválida responde 400, e o PostgreSQL fora do ar responde 503. Quando o banco falha de vez, a API responde 503 em ProblemDetails, dizendo que nada foi importado, e a última conciliação continua na tela.
