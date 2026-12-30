@@ -12,7 +12,9 @@ public static class Registro
     {
         servicos.AddDbContext<ConciliacaoDbContext>(o => o.UseNpgsql(configuracao.GetConnectionString("Conciliacao")));
         servicos.AddScoped<IRepositorioDeConciliacao, RepositorioDeConciliacao>();
-        servicos.Configure<OpcoesDoBanco>(configuracao.GetSection("Banco"));
+        servicos.AddOptions<OpcoesDoBanco>().Bind(configuracao.GetSection("Banco"))
+            .Validate(o => o.Endereco is { IsAbsoluteUri: true }, "Configure Banco:Endereco com o endereço da API do banco.")
+            .ValidateOnStart();
         servicos.AddHttpClient<IFonteDoExtrato, FonteDoExtratoHttp>((provedor, http) =>
             http.BaseAddress = provedor.GetRequiredService<IOptions<OpcoesDoBanco>>().Value.Endereco);
         return servicos;
