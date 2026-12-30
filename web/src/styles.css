@@ -1,1 +1,38 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --fundo: #f4f6f5;
+  --papel: #ffffff;
+  --tinta: #17231d;
+  --apoio: #56645c;
+  --borda: #dbe2dd;
+  --marca: #14532d;
+  --ok: #17703f;
+  --ok-fundo: #e4f3ea;
+  --alerta: #b3301f;
+  --alerta-fundo: #fcebe7;
+  --espera: #85570a;
+  --espera-fundo: #fbf1da;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--tinta);
+  font: 15px/1.45 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--marca);
+  outline-offset: 2px;
+}
