@@ -6,6 +6,8 @@ O extrato do banco e os lançamentos do sistema nunca batem sozinhos: o banco co
 - **Divergente**, com o motivo: valor diferente, data fora da janela de 3 dias ou duplicada. Uma pessoa resolve com justificativa.
 - **Sem par**: só no banco ou só no sistema.
 
+![A tela, filtrada nas divergentes](docs/tela.jpg)
+
 C# com .NET 10, Angular 21 e PostgreSQL 17. Todos os dados são inventados.
 
 ## Como rodar
