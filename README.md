@@ -20,8 +20,6 @@ docker compose --env-file .env.demo up --build --wait
 
 A tela abre em http://localhost:8080.
 
-> **Ainda não provado:** as imagens não foram construídas e o compose com os três serviços ainda não rodou. O caminho testado é o de desenvolvimento, logo abaixo.
-
 Para desenvolver, com o SDK do .NET 10 e o Node 24, cada comando a partir da raiz e os dois últimos em terminais separados:
 
 ```bash
