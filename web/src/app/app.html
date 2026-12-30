@@ -31,7 +31,7 @@
       <article class="divergente">
         <h2>Divergente</h2>
         <strong>{{ c.resumo.divergente.valor | currency: 'BRL' }}</strong>
-        <span>{{ c.resumo.divergente.quantidade }} a resolver, {{ c.resumo.resolvido.quantidade }} já resolvidos</span>
+        <span>{{ c.resumo.divergente.quantidade }} a resolver, {{ c.resumo.resolvido.quantidade }} com justificativa</span>
       </article>
       <article class="sem-par">
         <h2>Sem par</h2>
@@ -76,7 +76,7 @@
           }
           @if (resolvendo() === item.id) {
             <form class="resolucao" (submit)="$event.preventDefault(); resolver(item)">
-              <label [attr.for]="'j-' + item.id">Por que esta divergência está certa?</label>
+              <label [attr.for]="'j-' + item.id">Justificativa para resolver esta divergência</label>
               <textarea
                 [id]="'j-' + item.id"
                 rows="2"
