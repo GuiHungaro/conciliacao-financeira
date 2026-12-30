@@ -7,6 +7,8 @@ public abstract class Movimento
     {
         if (string.IsNullOrWhiteSpace(idExterno))
             throw new DadoInvalidoException("O identificador externo é obrigatório.");
+        if (idExterno.Length > 60 || documento?.Length > 60 || descricao?.Length > 200)
+            throw new DadoInvalidoException($"O movimento {idExterno[..Math.Min(60, idExterno.Length)]} tem texto longo demais.");
         if (valor == 0)
             throw new DadoInvalidoException($"O movimento {idExterno} está com valor zero.");
         if (decimal.Round(valor, 2) != valor)
