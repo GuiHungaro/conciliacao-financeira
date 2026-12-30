@@ -1,1 +1,53 @@
-/* You can add global styles to this file, and also import other style files */
+@import '@fontsource/poppins/500.css';
+@import '@fontsource/poppins/600.css';
+@import '@fontsource-variable/work-sans/index.css';
+
+:root {
+  --laranja: #dc4405;
+  --laranja-forte: #bd3a03;
+  --noite: #2c2c2c;
+  --fundo: #ecece9;
+  --papel: #ffffff;
+  --tinta: #2c2e2b;
+  --apoio: #62655f;
+  --borda: #e1e1dd;
+  --ok: #1c7147;
+  --ok-fundo: #e4f1ea;
+  --alerta: var(--laranja-forte);
+  --alerta-fundo: #fdece4;
+  --espera: #4d504a;
+  --espera-fundo: #e9e9e5;
+  --titulo: Poppins, 'Segoe UI', sans-serif;
+  --saida: cubic-bezier(0.23, 1, 0.32, 1);
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--tinta);
+  font: 15px/1.45 'Work Sans Variable', 'Segoe UI', sans-serif;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--laranja);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
