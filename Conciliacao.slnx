@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Conciliacao.Api/Conciliacao.Api.csproj" />
+    <Project Path="src/Conciliacao.Application/Conciliacao.Application.csproj" />
+    <Project Path="src/Conciliacao.Domain/Conciliacao.Domain.csproj" />
+    <Project Path="src/Conciliacao.Infrastructure/Conciliacao.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Conciliacao.Api.Tests/Conciliacao.Api.Tests.csproj" />
+    <Project Path="tests/Conciliacao.Domain.Tests/Conciliacao.Domain.Tests.csproj" />
+  </Folder>
+</Solution>
