@@ -50,7 +50,6 @@ namespace Conciliacao.Infrastructure.Migrations
                         .HasColumnType("character varying(80)");
 
                     b.Property<DateTime?>("ResolvidaEm")
-                        .IsConcurrencyToken()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Situacao")
@@ -147,9 +146,17 @@ namespace Conciliacao.Infrastructure.Migrations
                     b.Property<DateTime>("CriadaEm")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int>("Numero")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Versao")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("CriadaEm");
+                    b.HasIndex("Numero")
+                        .IsUnique();
 
                     b.ToTable("conciliacoes", (string)null);
                 });

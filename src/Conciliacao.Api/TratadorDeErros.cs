@@ -15,6 +15,7 @@ public sealed class TratadorDeErros(IProblemDetailsService problemas) : IExcepti
             DadoInvalidoException => (400, "Dado inválido"),
             BadHttpRequestException pedido => (pedido.StatusCode, "Pedido malformado"),
             NaoEncontradoException => (404, "Não encontrado"),
+            EscritaConcorrenteException => (409, "Alteração simultânea"),
             AcaoNaoPermitidaException => (409, "Ação não permitida"),
             FonteDoExtratoIndisponivelException => (503, "Banco indisponível"),
             _ when BancoDeDadosForaDoAr(excecao) => (503, "Serviço indisponível"),

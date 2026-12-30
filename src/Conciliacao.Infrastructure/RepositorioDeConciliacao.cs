@@ -6,17 +6,21 @@ namespace Conciliacao.Infrastructure;
 
 public sealed class RepositorioDeConciliacao(ConciliacaoDbContext banco) : IRepositorioDeConciliacao
 {
+    private const int TentativasDeImportacao = 5;
+
     public async Task<int> AdicionarNovosAsync<T>(IReadOnlyCollection<T> movimentos, CancellationToken ct) where T : Movimento
     {
-        try
+        for (var tentativa = 1; ; tentativa++)
         {
-            return await GravarNovosAsync(movimentos, ct);
-        }
-        catch (DbUpdateException)
-        {
-            // Outra importação gravou os mesmos registros entre a leitura e a escrita. Na segunda vez eles já aparecem.
-            banco.ChangeTracker.Clear();
-            return await GravarNovosAsync(movimentos, ct);
+            try
+            {
+                return await GravarNovosAsync(movimentos, ct);
+            }
+            catch (DbUpdateException) when (tentativa < TentativasDeImportacao)
+            {
+                // Outra importação gravou os mesmos registros entre a leitura e a escrita. Na próxima vez eles já aparecem.
+                banco.ChangeTracker.Clear();
+            }
         }
     }
 
@@ -39,12 +43,22 @@ public sealed class RepositorioDeConciliacao(ConciliacaoDbContext banco) : IRepo
         ComItens().FirstOrDefaultAsync(c => c.Id == id, ct);
 
     public Task<ResultadoDaConciliacao?> ObterUltimaAsync(CancellationToken ct) =>
-        ComItens().OrderByDescending(c => c.CriadaEm).FirstOrDefaultAsync(ct);
+        ComItens().OrderByDescending(c => c.Numero).FirstOrDefaultAsync(ct);
 
     public async Task AdicionarAsync(ResultadoDaConciliacao conciliacao, CancellationToken ct)
     {
         banco.Conciliacoes.Add(conciliacao);
-        await banco.SaveChangesAsync(ct);
+        try
+        {
+            await SalvarAsync(ct);
+        }
+        catch (DbUpdateException falha)
+        {
+            banco.ChangeTracker.Clear();
+            if (await banco.Conciliacoes.AnyAsync(c => c.Numero == conciliacao.Numero, ct))
+                throw new EscritaConcorrenteException(falha);
+            throw;
+        }
     }
 
     public async Task SalvarAsync(CancellationToken ct)
@@ -53,9 +67,10 @@ public sealed class RepositorioDeConciliacao(ConciliacaoDbContext banco) : IRepo
         {
             await banco.SaveChangesAsync(ct);
         }
-        catch (DbUpdateConcurrencyException)
+        catch (DbUpdateConcurrencyException falha)
         {
-            throw new AcaoNaoPermitidaException("Outra pessoa acabou de resolver esta divergência.");
+            banco.ChangeTracker.Clear();
+            throw new EscritaConcorrenteException(falha);
         }
     }
 

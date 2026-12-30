@@ -35,10 +35,16 @@ public interface IRepositorioDeConciliacao
     Task<IReadOnlyList<Lancamento>> ListarLancamentosAsync(CancellationToken ct);
     Task<ResultadoDaConciliacao?> ObterAsync(Guid id, CancellationToken ct);
     Task<ResultadoDaConciliacao?> ObterUltimaAsync(CancellationToken ct);
+    /// <exception cref="EscritaConcorrenteException">Outra operação gravou depois da leitura.</exception>
     Task AdicionarAsync(ResultadoDaConciliacao conciliacao, CancellationToken ct);
+    /// <exception cref="EscritaConcorrenteException">Outra operação gravou depois da leitura.</exception>
     Task SalvarAsync(CancellationToken ct);
 }
 
 public sealed class FonteDoExtratoIndisponivelException(string mensagem, Exception? causa = null) : Exception(mensagem, causa);
+
+/// <summary>O que foi lido já mudou. Quem chamou precisa ler de novo antes de repetir.</summary>
+public sealed class EscritaConcorrenteException(Exception causa)
+    : Exception("Outra operação alterou a conciliação ao mesmo tempo. Tente de novo.", causa);
 
 public sealed class NaoEncontradoException(string mensagem) : Exception(mensagem);

@@ -19,7 +19,8 @@ public sealed class ConciliacaoDbContext(DbContextOptions<ConciliacaoDbContext> 
         {
             c.ToTable("conciliacoes");
             c.Property(x => x.Id).ValueGeneratedNever();
-            c.HasIndex(x => x.CriadaEm);
+            c.HasIndex(x => x.Numero).IsUnique();
+            c.Property(x => x.Versao).IsConcurrencyToken();
             c.HasMany(x => x.Itens).WithOne().HasForeignKey("ConciliacaoId").IsRequired();
             c.Navigation(x => x.Itens).UsePropertyAccessMode(PropertyAccessMode.Field);
         });
@@ -34,8 +35,6 @@ public sealed class ConciliacaoDbContext(DbContextOptions<ConciliacaoDbContext> 
             i.Property(x => x.Motivo).HasConversion<string>().HasMaxLength(30);
             i.Property(x => x.Regra).HasMaxLength(80);
             i.Property(x => x.Justificativa).HasMaxLength(ItemConciliado.TamanhoMaximoDaJustificativa);
-            // Se duas pessoas resolverem a mesma divergência juntas, só a primeira grava.
-            i.Property(x => x.ResolvidaEm).IsConcurrencyToken();
             i.Ignore(x => x.Valor);
             i.Ignore(x => x.Resolvida);
         });
