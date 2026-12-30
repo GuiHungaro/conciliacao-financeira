@@ -1,20 +1,34 @@
-<header>
-  <div>
-    <h1>Conciliação financeira</h1>
-    <p>
-      @if (conciliacao(); as c) {
-        Última conciliação em {{ c.criadaEm | date: "dd/MM/yyyy 'às' HH:mm" }}
-      } @else {
-        O extrato do banco cruzado com os lançamentos do sistema
-      }
-    </p>
-  </div>
-  <form (submit)="$event.preventDefault(); conciliar()">
-    <label>De <input type="date" [value]="de()" (change)="de.set(texto($event))" required /></label>
-    <label>até <input type="date" [value]="ate()" (change)="ate.set(texto($event))" required /></label>
-    <button class="principal" [disabled]="ocupado()">Importar extrato e conciliar</button>
-  </form>
-</header>
+<div class="faixa">
+  <header>
+    <div>
+      <h1>Conciliação financeira</h1>
+      <p>
+        @if (conciliacao(); as c) {
+          Última conciliação em {{ c.criadaEm | date: "dd/MM/yyyy 'às' HH:mm" }}
+        } @else {
+          O extrato do banco cruzado com os lançamentos do sistema
+        }
+      </p>
+    </div>
+    <form (submit)="$event.preventDefault(); conciliar()">
+      <label>De <input type="date" [value]="de()" (change)="de.set(texto($event))" required /></label>
+      <label>até <input type="date" [value]="ate()" (change)="ate.set(texto($event))" required /></label>
+      <button class="principal" [disabled]="ocupado()">Importar extrato e conciliar</button>
+    </form>
+  </header>
+
+  @if (conciliacao(); as c) {
+    <section class="andamento" aria-label="Andamento">
+      <strong>{{ fechados() / c.itens.length | percent }}</strong>
+      <span>{{ fechados() }} de {{ c.itens.length }} itens fechados</span>
+      <div class="barra" aria-hidden="true">
+        <i class="conciliada" [style.flex-grow]="fechados()"></i>
+        <i class="divergente" [style.flex-grow]="c.resumo.divergente.quantidade"></i>
+        <i class="sem-par" [style.flex-grow]="c.resumo.semPar.quantidade"></i>
+      </div>
+    </section>
+  }
+</div>
 
 <main [attr.aria-busy]="ocupado()">
   @if (erro()) {
@@ -24,16 +38,19 @@
   @if (conciliacao(); as c) {
     <section class="resumo" aria-label="Resumo">
       <article class="conciliada">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
         <h2>Conciliado</h2>
         <strong>{{ c.resumo.conciliado.valor | currency: 'BRL' }}</strong>
         <span>{{ c.resumo.conciliado.quantidade }} itens batem</span>
       </article>
       <article class="divergente">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v6M12 17v.01M12 3l9.5 17h-19z" /></svg>
         <h2>Divergente</h2>
         <strong>{{ c.resumo.divergente.valor | currency: 'BRL' }}</strong>
         <span>{{ c.resumo.divergente.quantidade }} a resolver, {{ c.resumo.resolvido.quantidade }} com justificativa</span>
       </article>
       <article class="sem-par">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8H7a4 4 0 0 0 0 8h2M15 8h2a4 4 0 0 1 0 8h-2" /></svg>
         <h2>Sem par</h2>
         <strong>{{ c.resumo.semPar.valor | currency: 'BRL' }}</strong>
         <span>{{ c.resumo.semPar.quantidade }} itens de um lado só</span>
@@ -55,6 +72,7 @@
       @for (item of itens(); track item.id) {
         <article
           class="linha"
+          [style.--ordem]="$index"
           [class.conciliada]="item.situacao === 'Conciliada' || item.resolvidaEm"
           [class.divergente]="item.situacao === 'Divergente' && !item.resolvidaEm"
           [class.sem-par]="item.situacao === 'SemPar'"

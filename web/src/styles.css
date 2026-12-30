@@ -1,16 +1,24 @@
+@import '@fontsource/poppins/500.css';
+@import '@fontsource/poppins/600.css';
+@import '@fontsource-variable/work-sans/index.css';
+
 :root {
-  --fundo: #f4f6f5;
+  --laranja: #dc4405;
+  --laranja-forte: #bd3a03;
+  --noite: #2c2c2c;
+  --fundo: #ecece9;
   --papel: #ffffff;
-  --tinta: #17231d;
-  --apoio: #56645c;
-  --borda: #dbe2dd;
-  --marca: #14532d;
-  --ok: #17703f;
-  --ok-fundo: #e4f3ea;
-  --alerta: #b3301f;
-  --alerta-fundo: #fcebe7;
-  --espera: #85570a;
-  --espera-fundo: #fbf1da;
+  --tinta: #2c2e2b;
+  --apoio: #62655f;
+  --borda: #e1e1dd;
+  --ok: #1c7147;
+  --ok-fundo: #e4f1ea;
+  --alerta: var(--laranja-forte);
+  --alerta-fundo: #fdece4;
+  --espera: #4d504a;
+  --espera-fundo: #e9e9e5;
+  --titulo: Poppins, 'Segoe UI', sans-serif;
+  --saida: cubic-bezier(0.23, 1, 0.32, 1);
   color-scheme: light;
 }
 
@@ -22,7 +30,7 @@ body {
   margin: 0;
   background: var(--fundo);
   color: var(--tinta);
-  font: 15px/1.45 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  font: 15px/1.45 'Work Sans Variable', 'Segoe UI', sans-serif;
 }
 
 button,
@@ -33,6 +41,13 @@ textarea {
 }
 
 :focus-visible {
-  outline: 2px solid var(--marca);
+  outline: 2px solid var(--laranja);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
 }

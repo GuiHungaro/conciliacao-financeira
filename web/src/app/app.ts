@@ -1,4 +1,4 @@
-import { CurrencyPipe, DatePipe, NgTemplateOutlet } from '@angular/common';
+import { CurrencyPipe, DatePipe, NgTemplateOutlet, PercentPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -16,7 +16,7 @@ const MOTIVOS: Record<Motivo, string> = {
 
 @Component({
   selector: 'app-root',
-  imports: [CurrencyPipe, DatePipe, NgTemplateOutlet],
+  imports: [CurrencyPipe, DatePipe, NgTemplateOutlet, PercentPipe],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
@@ -47,6 +47,12 @@ export class App {
     const filtro = this.filtro();
     const itens = this.conciliacao()?.itens ?? [];
     return filtro === 'Todas' ? itens : itens.filter((i) => i.situacao === filtro);
+  });
+
+  /** O que não pede mais nada de ninguém: a linha que achou o par e a divergência com justificativa. */
+  protected readonly fechados = computed(() => {
+    const resumo = this.conciliacao()?.resumo;
+    return resumo ? resumo.conciliado.quantidade + resumo.resolvido.quantidade : 0;
   });
 
   constructor() {
