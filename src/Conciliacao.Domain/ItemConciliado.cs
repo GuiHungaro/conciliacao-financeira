@@ -42,6 +42,8 @@ public sealed class ItemConciliado
         var texto = justificativa?.Trim() ?? "";
         if (texto == "")
             throw new DadoInvalidoException("A justificativa é obrigatória.");
+        if (texto.Contains('\0'))
+            throw new DadoInvalidoException("A justificativa tem caractere nulo.");
         if (texto.Length > TamanhoMaximoDaJustificativa)
             throw new DadoInvalidoException($"A justificativa passa de {TamanhoMaximoDaJustificativa} caracteres.");
         if (Situacao != Situacao.Divergente)

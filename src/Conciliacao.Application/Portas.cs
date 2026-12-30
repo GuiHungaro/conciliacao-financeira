@@ -2,7 +2,24 @@ using Conciliacao.Domain;
 
 namespace Conciliacao.Application;
 
-public sealed record Periodo(DateOnly De, DateOnly Ate);
+public sealed record Periodo
+{
+    public const int MaximoDeDias = 366;
+
+    public Periodo(DateOnly de, DateOnly ate)
+    {
+        if (de == default || ate == default)
+            throw new DadoInvalidoException("Informe a data inicial e a final.");
+        if (de > ate)
+            throw new DadoInvalidoException("A data inicial vem depois da final.");
+        if (ate.DayNumber - de.DayNumber >= MaximoDeDias)
+            throw new DadoInvalidoException($"O período passa de {MaximoDeDias} dias. Importe em partes.");
+        (De, Ate) = (de, ate);
+    }
+
+    public DateOnly De { get; }
+    public DateOnly Ate { get; }
+}
 
 public interface IFonteDoExtrato
 {

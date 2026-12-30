@@ -55,9 +55,9 @@ public sealed class FonteDoExtratoHttp(HttpClient http, IOptions<OpcoesDoBanco> 
 
         using var resposta = await http.GetAsync($"extrato?de={periodo.De:yyyy-MM-dd}&ate={periodo.Ate:yyyy-MM-dd}", limite.Token);
         resposta.EnsureSuccessStatusCode();
-        var linhas = await resposta.Content.ReadFromJsonAsync<List<LinhaDoBanco>>(limite.Token)
+        var linhas = await resposta.Content.ReadFromJsonAsync<List<LinhaDoBanco?>>(limite.Token)
             ?? throw new JsonException("Corpo vazio.");
-        return [.. linhas.Select(l => new LinhaDoExtrato(l.Id, l.Data, l.Documento, l.Historico, l.Valor))];
+        return [.. linhas.Select(l => l ?? throw new JsonException("Linha nula.")).Select(l => new LinhaDoExtrato(l.Id, l.Data, l.Documento, l.Historico, l.Valor))];
     }
 
     private static bool Passageira(Exception falha, CancellationToken pedido) => falha switch

@@ -5,6 +5,7 @@ using Conciliacao.Application;
 using Conciliacao.Infrastructure;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -22,12 +23,16 @@ public sealed class ApiDeTeste : WebApplicationFactory<Program>
 
     public BancoFalso Banco { get; } = new();
 
+    /// <summary>Liga o comportamento do ambiente de desenvolvimento, que lança exceção no pedido malformado.</summary>
+    public bool LancarNoPedidoInvalido { get; set; }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
         builder.ConfigureTestServices(servicos =>
         {
             _conexao.Open();
+            servicos.Configure<RouteHandlerOptions>(o => o.ThrowOnBadRequest = LancarNoPedidoInvalido);
             servicos.RemoveAll<DbContextOptions<ConciliacaoDbContext>>();
             servicos.RemoveAll<IDbContextOptionsConfiguration<ConciliacaoDbContext>>();
             servicos.AddDbContext<ConciliacaoDbContext>(o => o.UseSqlite(_conexao));

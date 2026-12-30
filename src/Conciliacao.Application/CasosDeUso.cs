@@ -6,12 +6,8 @@ public sealed record ResultadoDaImportacao(int Recebidos, int Novos, int JaExist
 
 public sealed class Importar(IFonteDoExtrato fonte, IRepositorioDeConciliacao repositorio)
 {
-    public async Task<ResultadoDaImportacao> ExtratoAsync(Periodo periodo, CancellationToken ct)
-    {
-        if (periodo.De > periodo.Ate)
-            throw new DadoInvalidoException("A data inicial vem depois da final.");
-        return await GravarAsync(await fonte.BuscarAsync(periodo, ct), ct);
-    }
+    public async Task<ResultadoDaImportacao> ExtratoAsync(Periodo periodo, CancellationToken ct) =>
+        await GravarAsync(await fonte.BuscarAsync(periodo, ct), ct);
 
     public Task<ResultadoDaImportacao> LancamentosAsync(IReadOnlyCollection<Lancamento> lancamentos, CancellationToken ct) =>
         GravarAsync(lancamentos, ct);

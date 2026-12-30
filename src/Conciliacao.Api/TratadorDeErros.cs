@@ -12,6 +12,7 @@ public sealed class TratadorDeErros(IProblemDetailsService problemas) : IExcepti
         (int Codigo, string Titulo)? erro = excecao switch
         {
             DadoInvalidoException => (400, "Dado inválido"),
+            BadHttpRequestException pedido => (pedido.StatusCode, "Pedido malformado"),
             NaoEncontradoException => (404, "Não encontrado"),
             AcaoNaoPermitidaException => (409, "Ação não permitida"),
             FonteDoExtratoIndisponivelException => (503, "Banco indisponível"),
@@ -23,7 +24,7 @@ public sealed class TratadorDeErros(IProblemDetailsService problemas) : IExcepti
         return await problemas.TryWriteAsync(new()
         {
             HttpContext = http,
-            ProblemDetails = { Status = e.Codigo, Title = e.Titulo, Detail = excecao.Message },
+            ProblemDetails = { Status = e.Codigo, Title = e.Titulo, Detail = excecao is BadHttpRequestException ? "O corpo do pedido não está no formato esperado." : excecao.Message },
         });
     }
 }

@@ -1,4 +1,5 @@
 using Conciliacao.Application;
+using Conciliacao.Domain;
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Conciliacao.Api;
@@ -13,8 +14,8 @@ public static class Rotas
                 importar.ExtratoAsync(new(pedido.De, pedido.Ate), ct))
             .WithSummary("Busca o extrato no banco. Repetir não duplica.").ProducesProblem(503);
 
-        api.MapPost("/lancamentos/importacoes", (List<LancamentoRecebido> lancamentos, Importar importar, CancellationToken ct) =>
-                importar.LancamentosAsync([.. lancamentos.Select(l => l.ParaDominio())], ct))
+        api.MapPost("/lancamentos/importacoes", (List<LancamentoRecebido?> lancamentos, Importar importar, CancellationToken ct) =>
+                importar.LancamentosAsync([.. lancamentos.Select(l => l?.ParaDominio() ?? throw new DadoInvalidoException("A lista tem um lançamento vazio."))], ct))
             .WithSummary("Recebe os lançamentos do sistema. Repetir não duplica.");
 
         api.MapPost("/conciliacoes", async (Conciliar conciliar, CancellationToken ct) =>
@@ -38,7 +39,7 @@ public static class Rotas
             .WithSummary("Resolve uma divergência com justificativa.").ProducesProblem(404).ProducesProblem(409);
     }
 
-    private static Ok<ConciliacaoResposta> Responder(Domain.ResultadoDaConciliacao? conciliacao) => conciliacao is null
+    private static Ok<ConciliacaoResposta> Responder(ResultadoDaConciliacao? conciliacao) => conciliacao is null
         ? throw new NaoEncontradoException("Conciliação não encontrada.")
         : TypedResults.Ok(ConciliacaoResposta.De(conciliacao));
 }
