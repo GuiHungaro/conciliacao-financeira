@@ -24,7 +24,7 @@ services:
     restart: unless-stopped
     environment:
       ASPNETCORE_ENVIRONMENT: ${AMBIENTE:-Production}
-      ConnectionStrings__Conciliacao: Host=postgres;Database=conciliacao;Username=${POSTGRES_USER:-conciliacao};Password=${POSTGRES_PASSWORD}
+      ConnectionStrings__Conciliacao: Host=postgres;Database=conciliacao;Username=${POSTGRES_USER:-conciliacao};Password=${POSTGRES_PASSWORD};GSS Encryption Mode=Disable
       BancoDeDados__MigrarAoIniciar: "true"
       Banco__Endereco: ${BANCO_ENDERECO:?defina o endereço da API do banco no .env}
     depends_on:
@@ -40,6 +40,10 @@ services:
     restart: unless-stopped
     ports:
       - "${PORTA_WEB:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 5s
+      retries: 10
     depends_on:
       api:
         condition: service_healthy
