@@ -25,9 +25,11 @@ public static class Rotas
             })
             .WithSummary("Cruza o extrato com os lançamentos.");
 
-        api.MapGet("/conciliacoes/ultima", async (IRepositorioDeConciliacao repositorio, CancellationToken ct) =>
-                Responder(await repositorio.ObterUltimaAsync(ct)))
-            .WithSummary("A conciliação mais recente.").ProducesProblem(404);
+        api.MapGet("/conciliacoes/ultima", async Task<Results<Ok<ConciliacaoResposta>, NoContent>> (IRepositorioDeConciliacao repositorio, CancellationToken ct) =>
+                await repositorio.ObterUltimaAsync(ct) is { } ultima
+                    ? TypedResults.Ok(ConciliacaoResposta.De(ultima))
+                    : TypedResults.NoContent())
+            .WithSummary("A conciliação mais recente, ou 204 quando ainda não há nenhuma.");
 
         api.MapGet("/conciliacoes/{id:guid}", async (Guid id, IRepositorioDeConciliacao repositorio, CancellationToken ct) =>
                 Responder(await repositorio.ObterAsync(id, ct)))
