@@ -1,3 +1,4 @@
+using System.Data.Common;
 using Conciliacao.Application;
 using Conciliacao.Domain;
 using Microsoft.AspNetCore.Diagnostics;
@@ -16,15 +17,29 @@ public sealed class TratadorDeErros(IProblemDetailsService problemas) : IExcepti
             NaoEncontradoException => (404, "Não encontrado"),
             AcaoNaoPermitidaException => (409, "Ação não permitida"),
             FonteDoExtratoIndisponivelException => (503, "Banco indisponível"),
+            _ when BancoDeDadosForaDoAr(excecao) => (503, "Serviço indisponível"),
             _ => null,
         };
         if (erro is not { } e) return false;
 
         http.Response.StatusCode = e.Codigo;
+        var detalhe = excecao switch
+        {
+            BadHttpRequestException => "O corpo do pedido não está no formato esperado.",
+            _ when BancoDeDadosForaDoAr(excecao) => "O banco de dados não respondeu. Tente de novo em instantes.",
+            _ => excecao.Message,
+        };
         return await problemas.TryWriteAsync(new()
         {
             HttpContext = http,
-            ProblemDetails = { Status = e.Codigo, Title = e.Titulo, Detail = excecao is BadHttpRequestException ? "O corpo do pedido não está no formato esperado." : excecao.Message },
+            ProblemDetails = { Status = e.Codigo, Title = e.Titulo, Detail = detalhe },
         });
+    }
+
+    private static bool BancoDeDadosForaDoAr(Exception? excecao)
+    {
+        for (; excecao is not null; excecao = excecao.InnerException)
+            if (excecao is DbException { IsTransient: true }) return true;
+        return false;
     }
 }
